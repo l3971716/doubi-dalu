@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>资产变现能力排名 · 全球可流动资产</title>
+<style>
+  :root{
+    --bg:#0a0b0d; --bg2:#0f1114; --card:#14171c; --card2:#191d23;
+    --line:rgba(212,175,55,.16); --line2:rgba(255,255,255,.07);
+    --text:#e8e6e1; --dim:#8f959f; --dim2:#6b7280;
+    --gold:#d4af37; --gold2:#f2c94c; --teal:#2dd4bf; --blue:#5b9bf5; --silver:#c8ccd4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);max-width:100%;overflow-x:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(212,175,55,.10), transparent 60%),
+      radial-gradient(700px 380px at 92% 4%, rgba(45,212,191,.06), transparent 62%),
+      var(--bg);
+    padding-bottom:56px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(10,11,13,.88);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line2);
+  }
+  .hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0}
+  .hd h1{font-size:17px;font-weight:700;letter-spacing:.5px}
+  .hd h1 em{font-style:normal;color:var(--gold)}
+  .hd .sub{font-size:11.5px;color:var(--dim);letter-spacing:.3px}
+  .hd .grow{flex:1}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--line);background:rgba(212,175,55,.08);color:var(--gold2);
+    font-size:12px;padding:7px 13px;border-radius:999px;cursor:pointer;
+    transition:.18s;
+  }
+  .btn:hover{background:rgba(212,175,55,.18);border-color:rgba(212,175,55,.5)}
+  .btn.spin svg{animation:rot 1s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+  .dot.off{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+
+  /* ---------- ticker ---------- */
+  .ticker{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
+    padding:12px 0 4px;
+  }
+  .tk{
+    background:var(--card);border:1px solid var(--line2);border-radius:10px;
+    padding:8px 10px;display:flex;flex-direction:column;gap:2px;
+  }
+  .tk .k{font-size:10.5px;color:var(--dim2);letter-spacing:.4px}
+  .tk .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .tk .c{font-size:10px;font-variant-numeric:tabular-nums}
+  .up{color:#f26d6d}.dn{color:#3ecf8e}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+  .kpi{
+    background:linear-gradient(160deg,var(--card2),var(--card));
+    border:1px solid var(--line2);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--gold);opacity:.55}
+  .kpi .lab{font-size:11px;color:var(--dim);letter-spacing:.4px;display:block}
+  .kpi .num{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.4px;display:block;margin-top:4px}
+  .kpi .num small{font-size:12px;font-weight:500;color:var(--dim);margin-left:3px}
+  .kpi .foot{font-size:10.5px;color:var(--dim2);display:block;margin-top:3px}
+
+  /* ---------- section ---------- */
+  section{margin-top:30px}
+  .sh{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .sh h2{font-size:14.5px;font-weight:700;letter-spacing:.6px}
+  .sh h2 b{color:var(--gold)}
+  .sh .tip{font-size:11px;color:var(--dim2)}
+
+  /* composition bar */
+  .comp{height:44px;border-radius:10px;overflow:hidden;display:flex;border:1px solid var(--line2);margin-bottom:8px}
+  .comp .seg{position:relative;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#0a0b0d;transition:width .5s ease;min-width:0;overflow:hidden}
+  .comp .seg span{white-space:nowrap;overflow:hidden}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-bottom:4px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+  /* ---------- ladder ---------- */
+  .ladder{display:grid;gap:12px}
+  .tier{
+    background:linear-gradient(160deg,var(--card2),var(--card));
+    border:1px solid var(--line2);border-radius:16px;padding:16px 18px;
+    position:relative;overflow:hidden;
+  }
+  .tier::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .tier-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rank{
+    width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;color:#0a0b0d;background:var(--c);
+  }
+  .tier-h .name{font-size:14px;font-weight:700;letter-spacing:.4px}
+  .tier-h .meta{font-size:11px;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:2px 9px}
+  .tier-h .val{margin-left:auto;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .tier-h .val small{font-size:11px;color:var(--dim);font-weight:500;margin-left:3px}
+  .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.06);margin:12px 0 12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .55s ease}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    display:inline-flex;align-items:baseline;gap:6px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line2);
+    border-radius:8px;padding:6px 10px;font-size:11.5px;
+  }
+  .chip b{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text)}
+  .chip u{text-decoration:none;color:var(--dim2);font-size:10.5px}
+  .tier-note{font-size:11px;color:var(--dim2);margin-top:11px;padding-top:10px;border-top:1px dashed var(--line2)}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--card)}
+  .tbl-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:720px}
+  thead th{
+    text-align:left;font-size:11px;font-weight:600;color:var(--dim);
+    padding:11px 14px;background:#111418;border-bottom:1px solid var(--line2);
+    white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  thead th:hover{color:var(--gold2)}
+  thead th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody td{padding:10px 14px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.035);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(212,175,55,.05)}
+  .nm{font-weight:600}
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:5px;border:1px solid;line-height:1.5}
+  .risk{color:var(--dim);font-size:11.5px;white-space:normal}
+  .share{display:flex;align-items:center;gap:8px;min-width:120px}
+  .share .track{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);min-width:52px}
+  .share .track i{display:block;height:100%;border-radius:2px}
+  .share span{font-size:11px;color:var(--dim);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- conclusions ---------- */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cc{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:15px 16px}
+  .cc .n{font-size:10.5px;color:var(--gold);letter-spacing:1px;font-weight:700}
+  .cc h3{font-size:13px;margin:6px 0 7px;font-weight:700}
+  .cc p{font-size:12px;color:var(--dim);line-height:1.65}
+  .cc p b{color:var(--text)}
+
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line2);font-size:11px;color:var(--dim2);line-height:1.8}
+  footer b{color:var(--dim)}
+  footer a{color:#8fb6e8;text-decoration:none}
+
+  @media (max-width:980px){
+    .ticker{grid-template-columns:repeat(3,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 14px}
+    .hd h1{font-size:15px}
+    .hd .sub{width:100%;order:3}
+    .ticker{grid-template-columns:repeat(2,1fr)}
+    .kpi .num{font-size:19px}
+    .tier-h .val{margin-left:0;width:100%;margin-top:6px}
+    .comp .seg span{font-size:9.5px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <div>
+      <h1>资产<em>变现能力</em>排名</h1>
+      <div class="sub">全球可流动资产 · 按「能不能马上换成现金」分层</div>
+    </div>
+    <div class="grow"></div>
+    <div class="live"><i class="dot" id="liveDot"></i><span id="liveTxt">汇率与金价读取中…</span></div>
+    <button class="btn" id="btnRefresh">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      <span>刷新</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="ticker" id="ticker"></div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <span class="lab">可流动资产合计</span>
+      <span class="num" id="kpiTotal">—</span>
+      <span class="foot">现金 + 贵金属 + 股票 + 债券</span>
+    </div>
+    <div class="kpi">
+      <span class="lab">现金（M2）占比</span>
+      <span class="num" id="kpiCash">—</span>
+      <span class="foot">唯一能按面值立刻动用的资产</span>
+    </div>
+    <div class="kpi">
+      <span class="lab">变现最快</span>
+      <span class="num" style="font-size:18px">现金 · 即时</span>
+      <span class="foot">T+0 到账，零折价</span>
+    </div>
+    <div class="kpi">
+      <span class="lab">变现最慢</span>
+      <span class="num" style="font-size:18px">债券 · T+1 交割</span>
+      <span class="foot">大额出货 T+3~5，折价 3~8%</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>四类资产<b>体量结构</b></h2><span class="tip" id="compTip"></span></div>
+    <div class="comp" id="compBar"></div>
+    <div class="legend" id="compLegend"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>变现能力<b>排名</b></h2><span class="tip">越靠上 = 越快换成现金</span></div>
+    <div class="ladder" id="ladder"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>资产<b>总表</b></h2><span class="tip">点表头可改排序 · 单位：万亿美元</span></div>
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th data-k="rank" class="num">#</th>
+              <th data-k="name">资产</th>
+              <th data-k="tier">变现层级</th>
+              <th data-k="v" class="num">体量</th>
+              <th data-k="share">占可流动资产</th>
+              <th data-k="time">变现耗时</th>
+              <th data-k="risk">主要折价风险</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>三个<b>结论</b></h2></div>
+    <div class="cards">
+      <div class="cc">
+        <span class="n">01 · 现金为王是真的</span>
+        <h3><span id="c1val">—</span> 万亿现金，占全部可流动资产 <span id="c1pct">—</span></h3>
+        <p>这是唯一<b>不会因为着急用钱而打折</b>的资产。其余资产只要体量大到需要几天卖，价格就已经不是牌价了。</p>
+      </div>
+      <div class="cc">
+        <span class="n">02 · 账面第一 ≠ 能动用</span>
+        <h3>人民币 <span id="c2cn">—</span> 万亿 vs 美元 <span id="c2us">—</span> 万亿</h3>
+        <p>人民币 M2 全球第一，但受资本管制，是<b>账面现金</b>；能立刻换成任何资产的「可动用现金」只有美元这一池。</p>
+      </div>
+      <div class="cc">
+        <span class="n">03 · 贵金属是唯一无对手方资产</span>
+        <h3><span id="c3val">—</span> 万亿，只占 <span id="c3pct">—</span></h3>
+        <p>体量小，但它不依赖任何政府的信用。金价每涨 <b>100 美元/盎司</b>，全球地上黄金存量约增值 <b>0.72 万亿</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>数据口径</b><br>
+    · 现金：全球广义货币（M2/M3）约 <b>150 万亿美元</b>（Econovis，169 国，2026-06）。本页按主要经济体基准值 × <b>实时汇率</b>等比折算，汇率一动，金额跟着动。<br>
+    · 贵金属：黄金按地上存量约 <b>22.4 万吨</b> × 实时金价；白银按可回收存量约 <b>200 亿盎司</b> × 实时银价；铂、钯为固定估算。<br>
+    · 股票 <b>158 万亿</b>、债券 <b>139.7 万亿</b>：最近公开年度估算，不随日内行情变动（只影响条目内的涨跌，不影响存量规模）。<br>
+    · 房地产 326 万亿为全市场最大，但半年都卖不掉，<b>不计入可流动资产</b>。<br>
+    · 实时源：<a href="https://qt.gtimg.cn" target="_blank" rel="noopener">腾讯行情 qt.gtimg.cn</a>（USDCNY / EURUSD / USDJPY / GBPUSD / 纽约金 / 纽约银），行情源不可用时自动回落至基准值并标注「基线」。
+  </footer>
+</main>
+
+<script>
+/* ============================================================
+   资产变现能力排名 · 实时汇率联动
+   基准汇率与基准规模（2026-06 全球广义货币口径锚定）
+   ============================================================ */
+var FX0 = { cny: 6.6829, eurusd: 1.0778, usdjpy: 161.54, gbpusd: 1.2912 }; // 基准汇率
+var GOLD_TONNES = 224000;          // 地上黄金存量（吨）
+var OZ_PER_TONNE = 32150.7;        // 1 吨 = 32150.7 金衡盎司
+var SILVER_BN_OZ = 20;             // 白银可回收存量（十亿盎司）
+var GOLD0 = 3726.16, SILVER0 = 43.32; // 基准金银价（用于首屏未联网时）
+
+var live = { fx: null, gold: null, silver: null, ts: null };
+
+var TIERS = [
+  { id:1, name:'现金 / 货币',  color:'#f2c94c', time:'T+0 即时',  meta:'零折价 · 秒级',
+    note:'银行存款、货币基金、准备金都算在这里。唯一的「面值资产」——需要用钱时，它不会问你为什么急。',
+    risk:'汇率贬值 + 通胀侵蚀购买力' },
+  { id:2, name:'贵金属',       color:'#c8ccd4', time:'T+1（实物 3~7 天）', meta:'按市价 · 有价差',
+    note:'伦敦金、纽约银全球 24 小时报价，随时可卖；实物金条要走检测与回购流程，价差 1~3%。',
+    risk:'金价日波动 1~2%，极端行情 5%+' },
+  { id:3, name:'股票',         color:'#2dd4bf', time:'T+1（大额 T+2）', meta:'竞价撮合 · 看盘口',
+    note:'流动性好，但卖的是「别人愿意接的量」。小单按市价走，大单要分批，急抛就是自己砸自己。',
+    risk:'单日跌停 -10%，大额出货折价 5~15%' },
+  { id:4, name:'债券',         color:'#5b9bf5', time:'T+1 交割 / T+3~5 出货', meta:'场外为主 · 询价',
+    note:'国债交割其实很快，但它是场外询价市场，几十亿美元的仓位要几天才有人接，且久期越长越怕利率。',
+    risk:'利率上行 1%，长久期债价跌 5~20%' }
+];
+
+/* 每一行：v 为基准值（万亿美元）；fx 表示按哪个汇率折算 */
+var ROWS = [
+  { id:'cn',   name:'人民币（中国 M2）', tier:1, v:52.0,  fx:'cny',    note:'账面最大，不可自由兑换' },
+  { id:'us',   name:'美元（美国 M2）',   tier:1, v:23.2,  fx:'usd',    note:'全球结算与储备货币' },
+  { id:'eu',   name:'欧元（欧元区 M2/M3）', tier:1, v:22.8, fx:'eurusd', note:'区内流通为主' },
+  { id:'jp',   name:'日元（日本 M2）',   tier:1, v:10.2,  fx:'usdjpy', note:'套息交易资金来源' },
+  { id:'uk',   name:'英镑（英国 M2）',   tier:1, v:5.2,   fx:'gbpusd', note:'伦敦离岸中心' },
+  { id:'ot',   name:'其他经济体货币',    tier:1, v:36.6,  fx:'usd',    note:'169 国合计余额' },
+
+  { id:'gold', name:'黄金', tier:2, v:26.8, fx:'gold',   note:'22.4 万吨地上存量' },
+  { id:'silver',name:'白银', tier:2, v:0.87, fx:'silver', note:'约 200 亿盎司可回收' },
+  { id:'plat', name:'铂金', tier:2, v:0.30, fx:'usd',    note:'工业 + 首饰双需求' },
+  { id:'pall', name:'钯金', tier:2, v:0.10, fx:'usd',    note:'汽车尾气催化剂' },
+
+  { id:'usstk',name:'美股',       tier:3, v:69.0, fx:'usd', note:'占全球股市四成' },
+  { id:'cnstk',name:'A 股',       tier:3, v:16.0, fx:'usd', note:'与欧洲股市并列第二' },
+  { id:'eustk',name:'欧洲股市',    tier:3, v:16.0, fx:'usd', note:'德法英瑞合计' },
+  { id:'jpstk',name:'日本股市',    tier:3, v:7.0,  fx:'usd', note:'日经 + TOPIX' },
+  { id:'instk',name:'印度股市',    tier:3, v:6.5,  fx:'usd', note:'新兴市场第一' },
+  { id:'hkstk',name:'港股',       tier:3, v:5.0,  fx:'usd', note:'中资资产离岸定价' },
+  { id:'otstk',name:'其他市场股票', tier:3, v:38.5, fx:'usd', note:'韩台加澳英巴等' },
+
+  { id:'corp', name:'全球企业债',   tier:4, v:30.0, fx:'usd', note:'体量最大，流动性分层' },
+  { id:'ustb', name:'美国国债',     tier:4, v:26.0, fx:'usd', note:'无风险基准，最深市场' },
+  { id:'eutb', name:'欧元区国债',   tier:4, v:25.0, fx:'usd', note:'德债为核心' },
+  { id:'cntb', name:'中国国债',     tier:4, v:20.0, fx:'usd', note:'外资持仓比例低' },
+  { id:'emtb', name:'新兴市场债',   tier:4, v:18.0, fx:'usd', note:'汇率风险叠加' },
+  { id:'jptb', name:'日本国债',     tier:4, v:12.7, fx:'usd', note:'YCC 退出后波动加大' },
+  { id:'muni', name:'美国市政债',   tier:4, v:8.0,  fx:'usd', note:'免税，散户持有为主' }
+];
+
+var sortKey = 'rank', sortDir = 1;
+
+/* ---------- 计算 ---------- */
+function rateOf(key){
+  var f = live.fx || FX0;
+  if(key === 'usd') return 1;
+  if(key === 'cny') return (1 / f.cny) / (1 / FX0.cny);          // 人民币：美元/元
+  if(key === 'eurusd') return f.eurusd / FX0.eurusd;
+  if(key === 'usdjpy') return (1 / f.usdjpy) / (1 / FX0.usdjpy);
+  if(key === 'gbpusd') return f.gbpusd / FX0.gbpusd;
+  return 1;
+}
+function valueOf(r){
+  if(r.fx === 'gold'){
+    var p = live.gold || GOLD0;
+    return GOLD_TONNES * OZ_PER_TONNE * p / 1e12;
+  }
+  if(r.fx === 'silver'){
+    var s = live.silver || SILVER0;
+    return SILVER_BN_OZ * 1e9 * s / 1e12;
+  }
+  return r.v * rateOf(r.fx);
+}
+function computed(){
+  var rows = ROWS.map(function(r){
+    var v = valueOf(r);
+    var base = r.fx === 'gold' ? (GOLD_TONNES*OZ_PER_TONNE*GOLD0/1e12)
+             : r.fx === 'silver' ? (SILVER_BN_OZ*1e9*SILVER0/1e12)
+             : r.v;
+    return { id:r.id, name:r.name, tier:r.tier, v:v, chg: base ? (v/base - 1) * 100 : 0,
+             note:r.note, risk:r.fx==='gold'||r.fx==='silver' ? TIERS[1].risk : TIERS[r.tier-1].risk,
+             time: TIERS[r.tier-1].time };
+  });
+  var total = 0, byTier = {1:0,2:0,3:0,4:0};
+  rows.forEach(function(x){ total += x.v; byTier[x.tier] += x.v; });
+  rows.forEach(function(x){ x.share = x.v / total * 100; });
+  rows.sort(function(a,b){ return b.v - a.v; });
+  rows.forEach(function(x,i){ x.sizeRank = i + 1; });
+  return { rows:rows, total:total, byTier:byTier };
+}
+
+/* ---------- 渲染 ---------- */
+function fmt(n, d){
+  d = d == null ? 1 : d;
+  return n.toLocaleString('zh-CN', { minimumFractionDigits:d, maximumFractionDigits:d });
+}
+function tierColor(t){ return TIERS[t-1].color; }
+
+function renderTicker(){
+  var f = live.fx || FX0;
+  var g = live.gold || GOLD0, s = live.silver || SILVER0;
+  var items = [
+    ['美元/人民币', f.cny.toFixed(4), (f.cny/FX0.cny-1)*100],
+    ['欧元/美元',   f.eurusd.toFixed(4), (f.eurusd/FX0.eurusd-1)*100],
+    ['美元/日元',   f.usdjpy.toFixed(2), (f.usdjpy/FX0.usdjpy-1)*100],
+    ['英镑/美元',   f.gbpusd.toFixed(4), (f.gbpusd/FX0.gbpusd-1)*100],
+    ['纽约金 $/盎司', g.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), (g/GOLD0-1)*100],
+    ['纽约银 $/盎司', s.toFixed(2), (s/SILVER0-1)*100]
+  ];
+  var h = '';
+  items.forEach(function(it){
+    var c = it[2];
+    var cls = c > 0 ? 'up' : (c < 0 ? 'dn' : '');
+    var sign = c > 0 ? '+' : '';
+    h += '<div class="tk"><span class="k">' + it[0] + '</span>'
+       + '<span class="v">' + it[1] + '</span>'
+       + '<span class="c ' + cls + '">' + (live.fx ? sign + c.toFixed(2) + '%' : '基准') + '</span></div>';
+  });
+  document.getElementById('ticker').innerHTML = h;
+}
+
+function renderKPI(d){
+  document.getElementById('kpiTotal').innerHTML = fmt(d.total,1) + '<small>万亿 $</small>';
+  var pct = d.byTier[1] / d.total * 100;
+  document.getElementById('kpiCash').innerHTML = fmt(pct,1) + '<small>% · ' + fmt(d.byTier[1],1) + ' 万亿</small>';
+  document.getElementById('c1val').textContent = fmt(d.byTier[1],1);
+  document.getElementById('c1pct').textContent = fmt(pct,1) + '%';
+
+  var cn = d.rows.find(function(x){ return x.id==='cn'; });
+  var us = d.rows.find(function(x){ return x.id==='us'; });
+  document.getElementById('c2cn').textContent = fmt(cn.v,1);
+  document.getElementById('c2us').textContent = fmt(us.v,1);
+
+  document.getElementById('c3val').textContent = fmt(d.byTier[2],1);
+  document.getElementById('c3pct').textContent = fmt(d.byTier[2]/d.total*100,1) + '%';
+}
+
+function renderComp(d){
+  var order = [3,4,1,2]; // 股票、债券、现金、贵金属（按体量）
+  var bar = '', leg = '';
+  order.forEach(function(t){
+    var p = d.byTier[t] / d.total * 100;
+    var label = TIERS[t-1].name.replace(' / 货币','').replace(' / ','·');
+    bar += '<div class="seg" style="width:' + p.toFixed(2) + '%;background:' + tierColor(t) + '"><span>'
+        + (p > 7 ? label + ' ' + p.toFixed(0) + '%' : '') + '</span></div>';
+    leg += '<span><i style="background:' + tierColor(t) + '"></i>' + label + ' · ' + fmt(d.byTier[t],1) + ' 万亿</span>';
+  });
+  document.getElementById('compBar').innerHTML = bar;
+  document.getElementById('compLegend').innerHTML = leg;
+  document.getElementById('compTip').textContent = '单位：万亿美元 · 合计 ' + fmt(d.total,1);
+}
+
+function renderLadder(d){
+  var h = '';
+  TIERS.forEach(function(t){
+    var rows = d.rows.filter(function(x){ return x.tier===t.id; })
+                     .sort(function(a,b){ return b.v - a.v; });
+    var sum = d.byTier[t.id];
+    var pct = sum / d.total * 100;
+    var chips = rows.map(function(r){
+      var chg = live.fx && Math.abs(r.chg) > 0.005
+        ? '<u>' + (r.chg>0?'+':'') + r.chg.toFixed(2) + '%</u>' : '';
+      return '<span class="chip"><b>' + r.name.replace(/（.*?）/,'') + '</b>'
+           + '<b style="color:' + t.color + '">' + fmt(r.v,1) + '</b>' + chg + '</span>';
+    }).join('');
+    h += '<div class="tier" style="--c:' + t.color + '">'
+      + '<div class="tier-h">'
+      +   '<span class="rank">' + t.id + '</span>'
+      +   '<span class="name">' + t.name + '</span>'
+      +   '<span class="meta">' + t.meta + '</span>'
+      +   '<span class="val">' + fmt(sum,1) + '<small>万亿 $ · ' + pct.toFixed(1) + '%</small></span>'
+      + '</div>'
+      + '<div class="bar"><i style="width:' + Math.max(pct, 1.2).toFixed(1) + '%"></i></div>'
+      + '<div class="chips">' + chips + '</div>'
+      + '<div class="tier-note">' + t.note + '　|　变现耗时：<b style="color:' + t.color + '">' + t.time + '</b></div>'
+      + '</div>';
+  });
+  document.getElementById('ladder').innerHTML = h;
+}
+
+function renderTable(d){
+  var rows = d.rows.slice();
+  if(sortKey === 'rank' || sortKey === 'v'){
+    rows.sort(function(a,b){ return (b.v - a.v) * (sortDir === 1 ? 1 : -1); });
+  } else if(sortKey === 'share'){
+    rows.sort(function(a,b){ return (b.share - a.share) * (sortDir === 1 ? 1 : -1); });
+  } else if(sortKey === 'tier'){
+    rows.sort(function(a,b){ return ((a.tier - b.tier) || (b.v - a.v)) * (sortDir === 1 ? 1 : -1); });
+  } else {
+    rows.sort(function(a,b){
+      var r = String(a[sortKey]).localeCompare(String(b[sortKey]), 'zh-CN');
+      return r * (sortDir === 1 ? 1 : -1);
+    });
+  }
+  var h = '';
+  rows.forEach(function(r,i){
+    var t = TIERS[r.tier-1];
+    var rank = (sortKey === 'v' || sortKey === 'rank') ? (i+1) : r.sizeRank;
+    h += '<tr>'
+      + '<td class="num" style="color:var(--dim2)">' + rank + '</td>'
+      + '<td><span class="nm">' + r.name + '</span></td>'
+      + '<td><span class="tag" style="color:' + t.color + ';border-color:' + t.color + '55;background:' + t.color + '14">'
+          + t.name.replace(' / 货币','') + '</span></td>'
+      + '<td class="num" style="font-weight:600">' + fmt(r.v,2) + '</td>'
+      + '<td><span class="share"><span class="track"><i style="width:' + Math.min(r.share*3.2,100).toFixed(1) + '%;background:' + t.color + '"></i></span>'
+          + '<span>' + r.share.toFixed(1) + '%</span></span></td>'
+      + '<td style="color:var(--dim)">' + r.time + '</td>'
+      + '<td class="risk">' + r.risk + '</td>'
+      + '</tr>';
+  });
+  document.getElementById('tbody').innerHTML = h;
+}
+
+function renderAll(){
+  var d = computed();
+  renderTicker(); renderKPI(d); renderComp(d); renderLadder(d); renderTable(d);
+  document.getElementById('liveDot').className = 'dot' + (live.fx ? '' : ' off');
+  document.getElementById('liveTxt').textContent = live.fx
+    ? ('实时汇率 · ' + (live.ts || '刚更新') + ' · 60 秒自动刷新')
+    : '未取到实时汇率 · 显示基准值';
+}
+
+/* ---------- 数据抓取 ---------- */
+function parseTencent(text){
+  var out = {};
+  var re = /v_(wh[A-Z]+|hf_[A-Z]+)="([^"]*)"/g, m;
+  while((m = re.exec(text))){
+    out[m[1]] = m[2].split('~').length > 5 ? m[2].split('~')[3] : m[2].split(',')[0];
+  }
+  return out;
+}
+
+function loadLive(){
+  var btn = document.getElementById('btnRefresh');
+  btn.classList.add('spin');
+  var url = 'https://qt.gtimg.cn/q=whUSDCNY,whEURUSD,whUSDJPY,whGBPUSD,hf_GC,hf_SI&_=' + Date.now();
+  return fetch(url, { cache:'no-store' })
+    .then(function(res){ return res.arrayBuffer(); })
+    .then(function(buf){
+      var text;
+      try { text = new TextDecoder('gbk').decode(buf); }
+      catch(e){ text = new TextDecoder('utf-8').decode(buf); }
+      var d = parseTencent(text);
+      var cny = parseFloat(d['whUSDCNY']), eurusd = parseFloat(d['whEURUSD']),
+          usdjpy = parseFloat(d['whUSDJPY']), gbpusd = parseFloat(d['whGBPUSD']),
+          gold = parseFloat(d['hf_GC']), silver = parseFloat(d['hf_SI']);
+      if(!(cny > 0 && eurusd > 0 && usdjpy > 0 && gbpusd > 0)) throw new Error('fx incomplete');
+      live.fx = { cny:cny, eurusd:eurusd, usdjpy:usdjpy, gbpusd:gbpusd };
+      if(gold > 0) live.gold = gold;
+      if(silver > 0) live.silver = silver;
+      var t = new Date();
+      live.ts = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
+      return true;
+    })
+    .catch(function(){
+      return fetch('https://api.frankfurter.app/latest?from=USD&to=CNY,EUR,JPY,GBP', { cache:'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          live.fx = { cny: j.rates.CNY, eurusd: 1/j.rates.EUR, usdjpy: j.rates.JPY, gbpusd: 1/j.rates.GBP };
+          live.ts = 'ECB ' + j.date;
+          return true;
+        });
+    })
+    .catch(function(){ return false; })
+    .then(function(ok){
+      btn.classList.remove('spin');
+      renderAll();
+      return ok;
+    });
+}
+
+/* ---------- 交互 ---------- */
+document.getElementById('btnRefresh').onclick = function(){ loadLive(); };
+
+document.querySelectorAll('#tbl thead th').forEach(function(th){
+  th.onclick = function(){
+    var k = th.getAttribute('data-k');
+    if(k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+    renderTable(computed());
+  };
+});
+
+/* 首屏 + 自动刷新 */
+renderAll();
+loadLive();
+setInterval(function(){ loadLive(); }, 60000);
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) loadLive();
+});
+</script>
+</body>
+</html>

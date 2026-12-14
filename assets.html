@@ -47,6 +47,7 @@
   .live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
   .dot.off{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+  .dot.stale{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
 
   /* ---------- ticker ---------- */
   .ticker{
@@ -120,13 +121,18 @@
   /* ---------- table ---------- */
   .tbl-wrap{border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--card)}
   .tbl-scroll{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;min-width:720px}
+  table{width:100%;border-collapse:collapse;min-width:790px}
   thead th{
     text-align:left;font-size:11px;font-weight:600;color:var(--dim);
     padding:11px 14px;background:#111418;border-bottom:1px solid var(--line2);
     white-space:nowrap;cursor:pointer;user-select:none;
   }
   thead th:hover{color:var(--gold2)}
+  thead th.on{color:var(--gold2)}
+  thead th.on::after{content:" ▲";font-size:8px;vertical-align:1px}
+  thead th.on.desc::after{content:" ▼"}
+  .disc{font-variant-numeric:tabular-nums;font-weight:600}
+  .disc.zero{color:var(--teal)}
   thead th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
   tbody td{padding:10px 14px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.035);white-space:nowrap}
   tbody tr:last-child td{border-bottom:0}
@@ -164,6 +170,36 @@
     .kpi .num{font-size:19px}
     .tier-h .val{margin-left:0;width:100%;margin-top:6px}
     .comp .seg span{font-size:9.5px}
+
+    /* 总表：窄屏改为卡片，避免横向滚动 */
+    .tbl-wrap{border:0;background:transparent;border-radius:0}
+    .tbl-scroll{overflow:visible}
+    table{min-width:0;width:100%}
+    thead{display:none}
+    tbody tr{
+      display:flex;flex-direction:column;position:relative;
+      background:var(--card);border:1px solid var(--line2);
+      border-radius:12px;padding:10px 13px;margin-bottom:9px;
+    }
+    tbody td{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:3px 0;border:0;white-space:normal;font-size:12px;text-align:left;
+    }
+    tbody td::before{
+      content:attr(data-l);color:var(--dim2);font-size:11px;flex:0 0 auto;
+    }
+    tbody td.cell-rank{
+      position:absolute;top:12px;right:13px;padding:0;
+      justify-content:flex-end;gap:1px;font-size:11px;color:var(--dim2);
+    }
+    tbody td.cell-rank::before{content:"#";font-size:10.5px}
+    tbody td.cell-name{order:-1;padding-right:36px;border-bottom:1px dashed var(--line2);padding-bottom:7px;margin-bottom:4px}
+    tbody td.cell-name::before{display:none}
+    tbody td.cell-name .nm{font-size:15px}
+    tbody td.num{text-align:right}
+    tbody .share{flex:1;max-width:170px;min-width:0}
+    tbody .share span{width:42px}
+    tbody td.risk{color:var(--dim);font-size:11.5px;line-height:1.5;text-align:right;max-width:62%}
   }
 </style>
 </head>
@@ -185,6 +221,12 @@
 </header>
 
 <main class="wrap">
+
+  <noscript>
+    <div style="margin:16px 0 4px;padding:16px 18px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#14171c;font-size:12.5px;line-height:1.8;color:#8f959f">
+      本页的汇率、金价与全部排名都由脚本实时计算，当前浏览器禁用了 JavaScript，下面几张图表会是空的。开启 JavaScript 后刷新即可看到完整内容。
+    </div>
+  </noscript>
 
   <div class="ticker" id="ticker"></div>
 
@@ -229,12 +271,13 @@
         <table id="tbl">
           <thead>
             <tr>
-              <th data-k="rank" class="num">#</th>
+              <th data-k="rank" class="num" title="按体量的名次，不随排序变化">#</th>
               <th data-k="name">资产</th>
               <th data-k="tier">变现层级</th>
               <th data-k="v" class="num">体量</th>
               <th data-k="share">占可流动资产</th>
               <th data-k="time">变现耗时</th>
+              <th data-k="disc" class="num">急抛折价</th>
               <th data-k="risk">主要折价风险</th>
             </tr>
           </thead>
@@ -268,10 +311,13 @@
   <footer>
     <b>数据口径</b><br>
     · 现金：全球广义货币（M2/M3）约 <b>150 万亿美元</b>（Econovis，169 国，2026-06）。本页按主要经济体基准值 × <b>实时汇率</b>等比折算，汇率一动，金额跟着动。<br>
+    · 折算范围：人民币资产（中国 M2、A 股、中国国债）随 USDCNY，欧元区资产（M2/M3、欧股、欧债）随 EURUSD，日本资产（M2/M3、日股、日债）随 USDJPY；港股以港币计价、挂钩美元，折算不动。<br>
     · 贵金属：黄金按地上存量约 <b>22.4 万吨</b> × 实时金价；白银按可回收存量约 <b>200 亿盎司</b> × 实时银价；铂、钯为固定估算。<br>
     · 股票 <b>158 万亿</b>、债券 <b>139.7 万亿</b>：最近公开年度估算，不随日内行情变动（只影响条目内的涨跌，不影响存量规模）。<br>
     · 房地产 326 万亿为全市场最大，但半年都卖不掉，<b>不计入可流动资产</b>。<br>
-    · 实时源：<a href="https://qt.gtimg.cn" target="_blank" rel="noopener">腾讯行情 qt.gtimg.cn</a>（USDCNY / EURUSD / USDJPY / GBPUSD / 纽约金 / 纽约银），行情源不可用时自动回落至基准值并标注「基线」。
+    · 「急抛折价」为经验区间，指一次性砸出大额仓位相对牌价的让价：现金 0%、金银 1~3%（实物回购价差）、股票 5~15%、债券 3~8%；小单按牌价成交，不受此限。<br>
+    · 口径提醒：四类资产之间存在交叉持有（银行与货币基金同时持有债券、股票，企业存款也计入 M2），加总存在部分重复，<b>合计只作量级参考</b>。<br>
+    · 实时源：<a href="https://qt.gtimg.cn" target="_blank" rel="noopener">腾讯行情 qt.gtimg.cn</a>（USDCNY / EURUSD / USDJPY / GBPUSD / 纽约金 / 纽约银），行情源不可用时自动回落至基准值并标注「基准」。
   </footer>
 </main>
 
@@ -308,7 +354,7 @@ var ROWS = [
   { id:'cn',   name:'人民币（中国 M2）', tier:1, v:52.0,  fx:'cny',    note:'账面最大，不可自由兑换' },
   { id:'us',   name:'美元（美国 M2）',   tier:1, v:23.2,  fx:'usd',    note:'全球结算与储备货币' },
   { id:'eu',   name:'欧元（欧元区 M2/M3）', tier:1, v:22.8, fx:'eurusd', note:'区内流通为主' },
-  { id:'jp',   name:'日元（日本 M2）',   tier:1, v:10.2,  fx:'usdjpy', note:'套息交易资金来源' },
+  { id:'jp',   name:'日元（日本 M2/M3）', fx:'usdjpy', tier:1, v:10.2,  note:'套息交易资金来源' },
   { id:'uk',   name:'英镑（英国 M2）',   tier:1, v:5.2,   fx:'gbpusd', note:'伦敦离岸中心' },
   { id:'ot',   name:'其他经济体货币',    tier:1, v:36.6,  fx:'usd',    note:'169 国合计余额' },
 
@@ -317,22 +363,30 @@ var ROWS = [
   { id:'plat', name:'铂金', tier:2, v:0.30, fx:'usd',    note:'工业 + 首饰双需求' },
   { id:'pall', name:'钯金', tier:2, v:0.10, fx:'usd',    note:'汽车尾气催化剂' },
 
-  { id:'usstk',name:'美股',       tier:3, v:69.0, fx:'usd', note:'占全球股市四成' },
-  { id:'cnstk',name:'A 股',       tier:3, v:16.0, fx:'usd', note:'与欧洲股市并列第二' },
-  { id:'eustk',name:'欧洲股市',    tier:3, v:16.0, fx:'usd', note:'德法英瑞合计' },
-  { id:'jpstk',name:'日本股市',    tier:3, v:7.0,  fx:'usd', note:'日经 + TOPIX' },
-  { id:'instk',name:'印度股市',    tier:3, v:6.5,  fx:'usd', note:'新兴市场第一' },
-  { id:'hkstk',name:'港股',       tier:3, v:5.0,  fx:'usd', note:'中资资产离岸定价' },
-  { id:'otstk',name:'其他市场股票', tier:3, v:38.5, fx:'usd', note:'韩台加澳英巴等' },
+  { id:'usstk',name:'美股',       tier:3, v:69.0, fx:'usd',    note:'占全球股市四成' },
+  { id:'cnstk',name:'A 股',       tier:3, v:16.0, fx:'cny',    note:'与欧洲股市并列第二' },
+  { id:'eustk',name:'欧洲股市',    tier:3, v:16.0, fx:'eurusd', note:'德法英瑞合计' },
+  { id:'jpstk',name:'日本股市',    tier:3, v:7.0,  fx:'usdjpy', note:'日经 + TOPIX' },
+  { id:'instk',name:'印度股市',    tier:3, v:6.5,  fx:'usd',    note:'新兴市场第一' },
+  { id:'hkstk',name:'港股',       tier:3, v:5.0,  fx:'usd',    note:'港币挂钩美元，折算不动' },
+  { id:'otstk',name:'其他市场股票', tier:3, v:38.5, fx:'usd',    note:'韩台加澳英巴等' },
 
-  { id:'corp', name:'全球企业债',   tier:4, v:30.0, fx:'usd', note:'体量最大，流动性分层' },
-  { id:'ustb', name:'美国国债',     tier:4, v:26.0, fx:'usd', note:'无风险基准，最深市场' },
-  { id:'eutb', name:'欧元区国债',   tier:4, v:25.0, fx:'usd', note:'德债为核心' },
-  { id:'cntb', name:'中国国债',     tier:4, v:20.0, fx:'usd', note:'外资持仓比例低' },
-  { id:'emtb', name:'新兴市场债',   tier:4, v:18.0, fx:'usd', note:'汇率风险叠加' },
-  { id:'jptb', name:'日本国债',     tier:4, v:12.7, fx:'usd', note:'YCC 退出后波动加大' },
-  { id:'muni', name:'美国市政债',   tier:4, v:8.0,  fx:'usd', note:'免税，散户持有为主' }
+  { id:'corp', name:'全球企业债',   tier:4, v:30.0, fx:'usd',    note:'体量最大，流动性分层' },
+  { id:'ustb', name:'美国国债',     tier:4, v:26.0, fx:'usd',    note:'无风险基准，最深市场' },
+  { id:'eutb', name:'欧元区国债',   tier:4, v:25.0, fx:'eurusd', note:'德债为核心' },
+  { id:'cntb', name:'中国国债',     tier:4, v:20.0, fx:'cny',    note:'外资持仓比例低' },
+  { id:'emtb', name:'新兴市场债',   tier:4, v:18.0, fx:'usd',    note:'汇率风险叠加' },
+  { id:'jptb', name:'日本国债',     tier:4, v:12.7, fx:'usdjpy', note:'YCC 退出后波动加大' },
+  { id:'muni', name:'美国市政债',   tier:4, v:8.0,  fx:'usd',    note:'免税，散户持有为主' }
 ];
+
+/* 各层「急抛折价」经验区间（用于表格排序与展示，区间中值参与排序） */
+var DISC = {
+  1: { txt:'0%',     mid:0   },
+  2: { txt:'1~3%',   mid:2   },
+  3: { txt:'5~15%',  mid:10  },
+  4: { txt:'3~8%',   mid:5.5 }
+};
 
 var sortKey = 'rank', sortDir = 1;
 
@@ -365,7 +419,8 @@ function computed(){
              : r.v;
     return { id:r.id, name:r.name, tier:r.tier, v:v, chg: base ? (v/base - 1) * 100 : 0,
              note:r.note, risk:r.fx==='gold'||r.fx==='silver' ? TIERS[1].risk : TIERS[r.tier-1].risk,
-             time: TIERS[r.tier-1].time };
+             time: TIERS[r.tier-1].time,
+             disc: DISC[r.tier].txt, discMid: DISC[r.tier].mid };
   });
   var total = 0, byTier = {1:0,2:0,3:0,4:0};
   rows.forEach(function(x){ total += x.v; byTier[x.tier] += x.v; });
@@ -386,21 +441,22 @@ function renderTicker(){
   var f = live.fx || FX0;
   var g = live.gold || GOLD0, s = live.silver || SILVER0;
   var items = [
-    ['美元/人民币', f.cny.toFixed(4), (f.cny/FX0.cny-1)*100],
-    ['欧元/美元',   f.eurusd.toFixed(4), (f.eurusd/FX0.eurusd-1)*100],
-    ['美元/日元',   f.usdjpy.toFixed(2), (f.usdjpy/FX0.usdjpy-1)*100],
-    ['英镑/美元',   f.gbpusd.toFixed(4), (f.gbpusd/FX0.gbpusd-1)*100],
-    ['纽约金 $/盎司', g.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), (g/GOLD0-1)*100],
-    ['纽约银 $/盎司', s.toFixed(2), (s/SILVER0-1)*100]
+    ['美元/人民币', f.cny.toFixed(4), (f.cny/FX0.cny-1)*100, !!live.fx],
+    ['欧元/美元',   f.eurusd.toFixed(4), (f.eurusd/FX0.eurusd-1)*100, !!live.fx],
+    ['美元/日元',   f.usdjpy.toFixed(2), (f.usdjpy/FX0.usdjpy-1)*100, !!live.fx],
+    ['英镑/美元',   f.gbpusd.toFixed(4), (f.gbpusd/FX0.gbpusd-1)*100, !!live.fx],
+    ['纽约金 $/盎司', g.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), (g/GOLD0-1)*100, !!live.gold],
+    ['纽约银 $/盎司', s.toFixed(2), (s/SILVER0-1)*100, !!live.silver]
   ];
   var h = '';
   items.forEach(function(it){
-    var c = it[2];
-    var cls = c > 0 ? 'up' : (c < 0 ? 'dn' : '');
-    var sign = c > 0 ? '+' : '';
+    var c = it[2], on = it[3];
+    var cls = on ? (c > 0.004 ? 'up' : (c < -0.004 ? 'dn' : '')) : '';
+    var txt = Math.abs(c) < 0.005 ? '0.00%' : (c > 0 ? '+' : '') + c.toFixed(2) + '%';
     h += '<div class="tk"><span class="k">' + it[0] + '</span>'
        + '<span class="v">' + it[1] + '</span>'
-       + '<span class="c ' + cls + '">' + (live.fx ? sign + c.toFixed(2) + '%' : '基准') + '</span></div>';
+       + '<span class="c ' + cls + '" title="' + (on ? '较基准值（2026-06 基准）' : '基准值，未取到实时报价') + '">'
+       + (on ? txt : '基准') + '</span></div>';
   });
   document.getElementById('ticker').innerHTML = h;
 }
@@ -422,13 +478,13 @@ function renderKPI(d){
 }
 
 function renderComp(d){
-  var order = [3,4,1,2]; // 股票、债券、现金、贵金属（按体量）
+  var order = [1,2,3,4].sort(function(a,b){ return d.byTier[b] - d.byTier[a]; }); // 按体量从大到小
   var bar = '', leg = '';
   order.forEach(function(t){
     var p = d.byTier[t] / d.total * 100;
     var label = TIERS[t-1].name.replace(' / 货币','').replace(' / ','·');
     bar += '<div class="seg" style="width:' + p.toFixed(2) + '%;background:' + tierColor(t) + '"><span>'
-        + (p > 7 ? label + ' ' + p.toFixed(0) + '%' : '') + '</span></div>';
+        + (p > 8 ? label + ' ' + p.toFixed(0) + '%' : (p >= 4 ? p.toFixed(0) + '%' : '')) + '</span></div>';
     leg += '<span><i style="background:' + tierColor(t) + '"></i>' + label + ' · ' + fmt(d.byTier[t],1) + ' 万亿</span>';
   });
   document.getElementById('compBar').innerHTML = bar;
@@ -472,6 +528,8 @@ function renderTable(d){
     rows.sort(function(a,b){ return (b.share - a.share) * (sortDir === 1 ? 1 : -1); });
   } else if(sortKey === 'tier'){
     rows.sort(function(a,b){ return ((a.tier - b.tier) || (b.v - a.v)) * (sortDir === 1 ? 1 : -1); });
+  } else if(sortKey === 'disc'){
+    rows.sort(function(a,b){ return ((a.discMid - b.discMid) || (b.v - a.v)) * (sortDir === 1 ? 1 : -1); });
   } else {
     rows.sort(function(a,b){
       var r = String(a[sortKey]).localeCompare(String(b[sortKey]), 'zh-CN');
@@ -479,31 +537,51 @@ function renderTable(d){
     });
   }
   var h = '';
-  rows.forEach(function(r,i){
+  rows.forEach(function(r){
     var t = TIERS[r.tier-1];
-    var rank = (sortKey === 'v' || sortKey === 'rank') ? (i+1) : r.sizeRank;
     h += '<tr>'
-      + '<td class="num" style="color:var(--dim2)">' + rank + '</td>'
-      + '<td><span class="nm">' + r.name + '</span></td>'
-      + '<td><span class="tag" style="color:' + t.color + ';border-color:' + t.color + '55;background:' + t.color + '14">'
+      + '<td class="num cell-rank" data-l="体量名次" style="color:var(--dim2)">' + r.sizeRank + '</td>'
+      + '<td class="cell-name" data-l="资产"><span class="nm">' + r.name + '</span></td>'
+      + '<td data-l="变现层级"><span class="tag" style="color:' + t.color + ';border-color:' + t.color + '55;background:' + t.color + '14">'
           + t.name.replace(' / 货币','') + '</span></td>'
-      + '<td class="num" style="font-weight:600">' + fmt(r.v,2) + '</td>'
-      + '<td><span class="share"><span class="track"><i style="width:' + Math.min(r.share*3.2,100).toFixed(1) + '%;background:' + t.color + '"></i></span>'
+      + '<td class="num" data-l="体量（万亿 $）" style="font-weight:600">' + fmt(r.v,2) + '</td>'
+      + '<td data-l="占可流动资产"><span class="share"><span class="track"><i style="width:' + Math.min(r.share*3.2,100).toFixed(1) + '%;background:' + t.color + '"></i></span>'
           + '<span>' + r.share.toFixed(1) + '%</span></span></td>'
-      + '<td style="color:var(--dim)">' + r.time + '</td>'
-      + '<td class="risk">' + r.risk + '</td>'
+      + '<td data-l="变现耗时" style="color:var(--dim)">' + r.time + '</td>'
+      + '<td class="num" data-l="急抛折价"><span class="disc' + (r.discMid === 0 ? ' zero' : '') + '">' + r.disc + '</span></td>'
+      + '<td class="risk" data-l="折价风险">' + r.risk + '</td>'
       + '</tr>';
   });
   document.getElementById('tbody').innerHTML = h;
+  syncSortHead();
+}
+
+function syncSortHead(){
+  var ths = document.querySelectorAll('#tbl thead th');
+  for(var i = 0; i < ths.length; i++){
+    var on = ths[i].getAttribute('data-k') === sortKey;
+    ths[i].className = (ths[i].getAttribute('data-k') === 'v' || ths[i].getAttribute('data-k') === 'rank' || ths[i].getAttribute('data-k') === 'disc') ? 'num' : '';
+    if(on){ ths[i].className += ' on'; if(sortDir === -1) ths[i].className += ' desc'; }
+  }
 }
 
 function renderAll(){
   var d = computed();
   renderTicker(); renderKPI(d); renderComp(d); renderLadder(d); renderTable(d);
-  document.getElementById('liveDot').className = 'dot' + (live.fx ? '' : ' off');
-  document.getElementById('liveTxt').textContent = live.fx
-    ? ('实时汇率 · ' + (live.ts || '刚更新') + ' · 60 秒自动刷新')
-    : '未取到实时汇率 · 显示基准值';
+  var dot = document.getElementById('liveDot'), txt = document.getElementById('liveTxt');
+  if(!live.fx){
+    dot.className = 'dot off';
+    txt.textContent = '未取到实时汇率 · 显示基准值';
+    return;
+  }
+  var mins = live.at ? Math.floor((Date.now() - live.at) / 60000) : 0;
+  if(mins >= 5){
+    dot.className = 'dot stale';
+    txt.textContent = '行情已 ' + mins + ' 分钟未更新 · 仍是 ' + (live.ts || '上次') + ' 的报价';
+  } else {
+    dot.className = 'dot';
+    txt.textContent = '实时汇率 · ' + (live.ts || '刚更新') + ' · 60 秒自动刷新';
+  }
 }
 
 /* ---------- 数据抓取 ---------- */
@@ -536,6 +614,7 @@ function loadLive(){
       if(silver > 0) live.silver = silver;
       var t = new Date();
       live.ts = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
+      live.at = Date.now();
       return true;
     })
     .catch(function(){
@@ -544,6 +623,7 @@ function loadLive(){
         .then(function(j){
           live.fx = { cny: j.rates.CNY, eurusd: 1/j.rates.EUR, usdjpy: j.rates.JPY, gbpusd: 1/j.rates.GBP };
           live.ts = 'ECB ' + j.date;
+          live.at = Date.now();
           return true;
         });
     })
